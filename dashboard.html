@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogLab Telemetry — Nicolas Pereira Dias</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra lateral fixa -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="m19 9-5 5-4-4-3 3"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-kicker">ASSI · LogLab</span>
+          <strong class="brand-title">Monitor E-commerce</strong>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <span class="profile-label">Responsável</span>
+        <strong class="profile-name" id="autorNome">Nicolas Pereira Dias</strong>
+        <div class="profile-meta">
+          <span>Matrícula</span>
+          <code id="autorMat">20231035000360</code>
+        </div>
+        <div class="profile-meta">
+          <span>Dataset</span>
+          <code id="datasetBadge">—</code>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <span class="nav-group">Seções</span>
+        <a href="#visao-geral" class="nav-link active" data-sec="visao-geral">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Visão geral</span>
+        </a>
+        <a href="#incidentes" class="nav-link" data-sec="incidentes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Incidentes</span>
+          <span class="nav-pill" id="badgeInc">0</span>
+        </a>
+        <a href="#trafego" class="nav-link" data-sec="trafego">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Tráfego e erros</span>
+        </a>
+        <a href="#latencia" class="nav-link" data-sec="latencia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Latência</span>
+        </a>
+        <a href="#seguranca" class="nav-link" data-sec="seguranca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Segurança e checkout</span>
+        </a>
+        <a href="#receita" class="nav-link" data-sec="receita">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Receita</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-theme" id="btnTheme" aria-label="Alternar tema">
+          <span class="theme-dot"></span>
+          <span id="themeLabel">Modo escuro</span>
+        </button>
+        <p class="foot-note" id="arquivoOrigem">—</p>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title">Painel de Análise de Incidentes</h1>
+            <p class="page-sub"><span id="base"></span> · <span id="meta"></span></p>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <label class="ctrl-group">
+            <span>Janela</span>
+            <select id="fper" aria-label="Período dos gráficos"></select>
+          </label>
+          <button type="button" class="btn-reset" id="btnResetZoom" hidden>Ver tudo</button>
+          <span class="gran-badge" id="gran"></span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Visão geral -->
+        <section id="visao-geral" class="section">
+          <div class="kpis" id="kpis"></div>
+
+          <div class="section-head">
+            <div>
+              <h2>Diagnóstico executivo</h2>
+              <p class="sub">Principais achados identificados automaticamente nos logs de telemetria.</p>
+            </div>
+          </div>
+          <div class="insights-grid" id="conclusoes"></div>
+          <div class="quality-bar" id="qualidade"></div>
+        </section>
+
+        <!-- Incidentes -->
+        <section id="incidentes" class="section">
+          <div class="section-head">
+            <div>
+              <h2>Registro de incidentes (UTC)</h2>
+              <p class="sub">Clique em qualquer ocorrência para aproximar automaticamente todos os gráficos na janela do incidente (±10 min).</p>
+            </div>
+            <div class="inline-filters">
+              <label class="ctrl-group">
+                <span>Tipo</span>
+                <select id="ftipo"></select>
+              </label>
+              <label class="ctrl-group">
+                <span>Buscar</span>
+                <input type="search" id="fbusca" placeholder="serviço, 504, 403..." autocomplete="off">
+              </label>
+              <span class="count-pill" id="nInc"></span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="table-wrap" id="tabInc"></div>
+          </div>
+        </section>
+
+        <!-- Tráfego e erros -->
+        <section id="trafego" class="section">
+          <div class="section-head">
+            <div>
+              <h2>Tráfego e taxas de erro</h2>
+              <p class="sub">Volume de eventos por intervalo, comportamento 5xx e matriz completa por serviço.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Eventos por intervalo</h3>
+                <span class="panel-tag">Throughput</span>
+              </div>
+              <div class="chart-host" id="gTrafego"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Taxa de erro 5xx (%)</h3>
+                <span class="panel-tag tag-danger">Disponibilidade</span>
+              </div>
+              <div class="chart-host" id="gErro"></div>
+            </article>
+          </div>
+
+          <div class="grid-2 gap-top">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Erros 5xx por serviço</h3>
+                  <p class="sub">Período completo · percentual sobre os eventos do serviço</p>
+                </div>
+              </div>
+              <div id="bServ"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Distribuição por status HTTP</h3>
+                  <p class="sub">Período completo</p>
+                </div>
+              </div>
+              <div id="bStatus"></div>
+            </article>
+          </div>
+
+          <article class="panel gap-top">
+            <div class="panel-head">
+              <div>
+                <h3>Matriz de eventos por serviço e status</h3>
+                <p class="sub">Período completo</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="tabMatriz"></div>
+          </article>
+
+          <article class="panel gap-top">
+            <div class="panel-head">
+              <div>
+                <h3>Eventos por hora e serviço</h3>
+                <p class="sub" id="picos"></p>
+              </div>
+            </div>
+            <div class="table-wrap" id="tabPeriodo"></div>
+          </article>
+        </section>
+
+        <!-- Latência -->
+        <section id="latencia" class="section">
+          <div class="section-head">
+            <div>
+              <h2>Latência por serviço</h2>
+              <p class="sub">p95 em ms (pior minuto de cada intervalo) seguindo a janela ativa. Cada serviço utiliza escala própria. Exclui <code>checkout_received</code> e <code>checkout_started</code>.</p>
+            </div>
+          </div>
+
+          <div class="mult-grid" id="gLat"></div>
+
+          <article class="panel gap-top">
+            <div class="panel-head">
+              <div>
+                <h3>Percentis p50 / p95 / p99 (ms) — período completo</h3>
+                <p class="sub">Comparativo entre minutos normais e janelas de degradação detectadas.</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="tabLat"></div>
+          </article>
+
+          <div class="grid-2 gap-top">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Pagamento por instância</h3>
+                  <p class="sub">Avaliação de impacto por nó do <code>payment-gateway</code></p>
+                </div>
+              </div>
+              <div class="table-wrap" id="tabHost"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Pagamento por rota</h3>
+                  <p class="sub">Comparativo entre rotas de cobrança e webhook</p>
+                </div>
+              </div>
+              <div class="table-wrap" id="tabRota"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Segurança e checkout -->
+        <section id="seguranca" class="section">
+          <div class="section-head">
+            <div>
+              <h2>Transações e segurança</h2>
+              <p class="sub">Atividade bloqueada no WAF, origens maliciosas, funil de checkout e rastreamento distribuído.</p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Requisições maliciosas no WAF</h3>
+                <p class="sub">Força bruta em login (401/429) e ataques web bloqueados (403)</p>
+              </div>
+            </div>
+            <div class="chart-host" id="gSeg"></div>
+          </article>
+
+          <article class="panel gap-top">
+            <div class="panel-head">
+              <div>
+                <h3>IPs atacantes identificados</h3>
+                <p class="sub">País e origem são simulados nos logs sintéticos do LogLab.</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="tabIp"></div>
+          </article>
+
+          <div class="grid-2 gap-top">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Padrão de falhas de autenticação</h3>
+                  <p class="sub">Rota <code>/auth/login</code> no período completo</p>
+                </div>
+              </div>
+              <div class="table-wrap" id="tabAuth"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Rotas mais acessadas</h3>
+                  <p class="sub">Volume total e incidência de erros 4xx/5xx</p>
+                </div>
+              </div>
+              <div class="table-wrap" id="tabRotas"></div>
+            </article>
+          </div>
+
+          <div class="grid-2 gap-top">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Funil do checkout (por <code>trace_id</code>)</h3>
+                  <p class="sub">Operação normal vs. janelas de degradação no pagamento</p>
+                </div>
+              </div>
+              <div class="table-wrap" id="tabFunil"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Rastreamento de transação com falha</h3>
+                  <p class="sub" id="exTrace"></p>
+                </div>
+              </div>
+              <div class="trace-bars" id="traceWaterfall"></div>
+              <div class="table-wrap" id="tabEx"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Receita -->
+        <section id="receita" class="section">
+          <div class="section-head">
+            <div>
+              <h2>Impacto na receita</h2>
+              <p class="sub">Eventos <code>purchase_completed</code> (um por <code>order_id</code>, somando <code>order_value</code>) e checkouts perdidos por falha no pagamento.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Receita por intervalo (R$)</h3>
+                <span class="panel-tag tag-ok">Faturamento</span>
+              </div>
+              <div class="chart-host" id="gReceita"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Checkouts perdidos por falha no pagamento</h3>
+                <span class="panel-tag tag-danger">Perda operacional</span>
+              </div>
+              <div class="chart-host" id="gPerdidos"></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>ASSI · LogLab — Desenvolvido por <strong>Nicolas Pereira Dias</strong> (Matrícula <code>20231035000360</code>)</span>
+          <span>Dados processados localmente via <code>analise.py</code> → <code>dados.js</code></span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+  <div id="dica" role="tooltip"></div>
+
+  <script src="dados.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
